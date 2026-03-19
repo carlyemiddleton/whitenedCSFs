@@ -1,0 +1,151 @@
+---
+title: "Applying the Critical Success Factor Framework to Simulated Data"
+author: "Carly E. Middleton, Jack Knorr, Ann Marie K. Weideman"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{My Package Vignette}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include=FALSE}
+library(knitr)
+opts_chunk$set(
+  comment = "#>"
+)
+```
+
+This is a demo for the R package whitenedCSFs.  In the following, we will demonstrate how to use the package function `computeCSFs()` to:
+
+1. Simulate correlated data from the multivariate normal distribution representing one or multiple study endpoints 
+
+2. Apply our proposed critical success factor framework, with our without whitening, in order to assess the potential for study success given the simulated data
+
+We then demonstrate usage of three convenient in-package plotting functions, `ProbPassBarPlot()`, `ProbPassLinePlot()`, and `ProbPassHeatmap()`, for analyzing the results in terms of the probability of passing the CSF.  
+
+## Installation
+
+The first step is to load the package and its dependencies:
+
+```{r, error=FALSE, warning=FALSE, message=FALSE}
+library(ggplot2)
+library(fourPNO)
+library(rlang)
+library(tibble)
+library(purrr)
+library(dplyr)
+library(tidyr)
+library(stats)
+library(scales)
+
+library(whitenedCSFs)
+```
+
+## Single Endpoint Design
+
+We first consider a hypothetical study observing a single, continuous, normally-distributed endpoint within a treatment group and a placebo group.  Suppose the population means and standard deviations in each group are $\mu_{pbo}=5, \mu_{trt}=10,$ and $\sigma_{pbo}=\sigma_{trt}=1$.  For an EOI of 5 and a posterior probability threshold of .7, we can simulate 100 datasets each for pairwise combinations of `seq(2,30,by=2)` enrollees per group and `seq(1,10,by=.5)` true treatment effects.  This simulation can be performed by callling `computeCSFs()` as follows (we set `whiten=F` here because we are working with a single endpoint):    
+
+```{r }
+set.seed(12345)
+data <- whitenedCSFs::computeCSFs(mu.pbo=c(5),
+                    mu.trt=c(10),
+                    sigma.trt = matrix(1^2),
+                    sigma.pbo = matrix(1^2),
+                    num_simulations=100,
+                    n_pers=seq(2,30,by=2),
+                    prTH=.7,
+                    EOIs=c(5),
+                    cases=list(seq(1,10,by=.5)),
+                    whiten=F)
+```
+
+For a low case of 5, base case of 6, and high case of 7 for the true treatment effect, results can then be plotted as follows:
+
+```{r fig.width = 8, fig.height = 4, warning=F, message=F, error=F}
+whitenedCSFs::ProbPassLinePlot(data)
+whitenedCSFs::ProbPassBarPlot(data, low.case=5, base.case=6, high.case=7)
+```
+
+## Dual Endpoint Design
+
+Next, suppose we are working with a dual-endpoint study in which we can assume placebo and treatment group observations follow the multivariate normal distribution with the following parameters:
+
+\[
+\mathbf{X}_{\text{pbo}} \sim 
+\mathcal{N}\!\left(
+\boldsymbol{\mu}_{\text{pbo}},
+\boldsymbol{\Sigma}_{\text{pbo}}
+\right),
+\]
+
+\[
+\boldsymbol{\mu}_{\text{pbo}}
+=
+\begin{pmatrix}
+5 \\
+15
+\end{pmatrix},
+\qquad
+\boldsymbol{\Sigma}_{\text{pbo}}
+=
+\begin{pmatrix}
+1^2 & 0.4 \\
+0.4 & 1^2
+\end{pmatrix}.
+\]
+
+\[
+\mathbf{X}_{\text{trt}} \sim 
+\mathcal{N}\!\left(
+\boldsymbol{\mu}_{\text{trt}},
+\boldsymbol{\Sigma}_{\text{trt}}
+\right),
+\]
+
+\[
+\boldsymbol{\mu}_{\text{trt}}
+=
+\begin{pmatrix}
+10 \\
+20
+\end{pmatrix},
+\qquad
+\boldsymbol{\Sigma}_{\text{trt}}
+=
+\begin{pmatrix}
+1^2 & 0.4 \\
+0.4 & 1^2
+\end{pmatrix}.
+\]
+
+To simulate 100 observations from each group and calculate the joint CSF for each pair of observations, we use `computeCSFs` as follows.  Let the desired number of enrollees per group be 2, 5 or 7, and the EOIs for each endpoint both be 5.  Let the posterior probability threshold again be .7, and let the desired range of true treatment effects for each endpoint be `seq(2,8,by=2)`.  Because endpoints are correlated, we specify `whiten=T`:  
+
+```{r }
+data <- whitenedCSFs::computeCSFs(mu.pbo=c(5, 15),
+                    mu.trt=c(10, 20),
+                    sigma.trt = matrix(c(1^2,
+                                         0.4,
+                                         0.4,
+                                         1^2), byrow=T, nrow=2),
+                    sigma.pbo = matrix(c(1^2,
+                                         0.4,
+                                         0.4,
+                                         1^2), byrow=T, nrow=2),
+                    num_simulations=100,
+                    n_pers=c(2, 5, 7),
+                    prTH=.7,
+                    EOIs=c(5,5),
+                    cases=list(seq(2,8,by=2),
+                               seq(2,8,by=2)),
+                    whiten=T)
+```
+
+Results can be plotted using `ProbPassHeatmap()`.
+
+```{r, fig.width = 9, fig.height = 4.5}
+whitenedCSFs::ProbPassHeatmap(data)
+```
