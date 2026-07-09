@@ -28,7 +28,7 @@ library(whitenedCSFs)
 
 ## Vignette
 
-Access the package [vignette:](https://htmlpreview.github.io/?https://github.com/carlyemiddleton/whitenedCSFs/blob/main/vignettes/whitenedCSFs.html)
+Access the package at [vignette:](https://htmlpreview.github.io/?https://github.com/carlyemiddleton/whitenedCSFs/blob/main/vignettes/whitenedCSFs.html)
 
 ```
 browseVignettes("whitenedCSFs")
