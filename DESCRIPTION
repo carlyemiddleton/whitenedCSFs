@@ -1,0 +1,31 @@
+Package: whitenedCSFs
+Title: Critical Success Factors for Study Success with Correlated Endpoints
+Version: 0.1.0
+Authors@R: c(
+    person("Carly", "Middleton",
+           email = "carlyemiddleton@gmail.com",
+           role = c("aut", "cre")),
+    person("Ann", "Weideman",
+           role = "aut"),
+    person("Jack", "Knorr",
+           role = "aut")
+  )
+Description: Calculates Critical Success Factors (CSFs) for study success, used to guide development decisions in clinical trials.  For candidate values of sample sizes and treatment efficacy alternatives, the package calculates the proportion of passed CSFs under a uniform prior. For CSFs calculated from multiple endpoints, whitening can optionally be applied. Plotting functions are included for convenient viewing of the results. 
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.2
+BuildVignettes: true
+Suggests:
+    kableExtra,
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+Imports:
+    dplyr,
+    ggplot2,
+    grid,
+    magrittr,
+    MASS,
+    purrr,
+    scales,
+    tidyr
