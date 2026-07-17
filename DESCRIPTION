@@ -8,7 +8,9 @@ Authors@R: c(
     person("Ann", "Weideman",
            role = "aut"),
     person("Jack", "Knorr",
-           role = "aut")
+           role = "aut"),
+    person(family = "Eli Lilly and Company", 
+           role = c("cph", "fnd"))
   )
 Description: Calculates Critical Success Factors (CSFs) for study success, used to guide development decisions in clinical trials.  For candidate values of sample sizes and treatment efficacy alternatives, the package calculates the proportion of passed CSFs under a uniform prior. For CSFs calculated from multiple endpoints, whitening can optionally be applied. Plotting functions are included for convenient viewing of the results. 
 License: MIT + file LICENSE
