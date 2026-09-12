@@ -28,7 +28,7 @@ ProbPassBarPlot(
 
 \item{facet_title_right}{Desired text to appear after the case values in the subpanels}
 
-\item{axis_title_x}{X axis title}
+\item{axis_title_x}{x axis title}
 
 \item{main_title}{Main plot title}
 }

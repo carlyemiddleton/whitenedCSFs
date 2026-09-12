@@ -6,7 +6,6 @@
 \usage{
 computeCSFs(
   mu_ctrl,
-  mu_trt,
   sigma_ctrl,
   sigma_trt,
   num_simulations,
@@ -15,14 +14,12 @@ computeCSFs(
   p_thres,
   eois,
   ineq_direction,
-  cases,
+  treatment_effect,
   whiten = FALSE
 )
 }
 \arguments{
 \item{mu_ctrl}{Vector containing estimated population means for CTRL group, in order of endpoint}
-
-\item{mu_trt}{Vector containing estimated population means for TRT group, in order of endpoint}
 
 \item{sigma_ctrl}{Estimated covariance matrix for CTRL group}
 
@@ -30,7 +27,7 @@ computeCSFs(
 
 \item{num_simulations}{Number of scenarios to simulate}
 
-\item{n_ctrls}{Vector containing candidate numbers of patients in treatment arm}
+\item{n_ctrls}{Vector containing candidate numbers of patients in control arm}
 
 \item{alloc_ratio}{Assumed TRT:CTRL allocation ratio}
 
@@ -38,9 +35,9 @@ computeCSFs(
 
 \item{eois}{Vector containing effects of interest, in order of endpoint}
 
-\item{ineq_direction}{The direction of the first inequality in the CSF definition.  Either 'less' to indicate TRT-CTRL < EOI, or 'greater' to indicate TRT-CTRL > EOI.}
+\item{ineq_direction}{The direction of the first inequality in the CSF definition.  Either 'less' to indicate TRT - CTRL < EOI, or 'greater' to indicate TRT-CTRL > EOI.}
 
-\item{cases}{list containing possible alternatives of the true treatment effect for each endpoint}
+\item{treatment_effect}{list containing possible alternatives of the true treatment effect for each endpoint, defined as TRT - CTRL}
 
 \item{whiten}{If TRUE, applies whitening to the endpoints before evaluating the CSF}
 }

@@ -19,14 +19,22 @@ ProbPassHeatmap <- function(data,
                             facet_title_left='',
                             facet_title_mid='',
                             facet_title_right=''){
+  #data format checks
+  if (!inherits(data, "computeCSFs_result")) {
+    stop("data must be a data.frame returned by computeCSFs()")
+  }
+  if (as.numeric(attr(data, 'num_endpoints')) != 2) {
+    stop("data must be for dual endpoints")
+  }
+
   data <- data %>%
     dplyr::mutate(facet_n = paste0(facet_title_left, n_trt, facet_title_mid, n_ctrl, facet_title_right))
 
   ggplot2::ggplot(data %>%
-           dplyr::mutate(case1 = factor(case1, levels = sort(unique(case1))),
-                  case2 = factor(case2, levels = sort(unique(case2)))),
-         ggplot2::aes(x = case1,
-             y = case2,
+           dplyr::mutate(treatment_effect1 = factor(treatment_effect1, levels = sort(unique(treatment_effect1))),
+                  treatment_effect2 = factor(treatment_effect2, levels = sort(unique(treatment_effect2)))),
+         ggplot2::aes(x = treatment_effect1,
+             y = treatment_effect2,
              fill = prob_success_joint)
   ) +
     ggplot2::geom_tile(color = "white") +

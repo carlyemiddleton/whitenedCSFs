@@ -1,5 +1,5 @@
 utils::globalVariables(c(
-  "case1", "case2",
+  "treatment_effect1", "treatment_effect2",
   "n_ctrl", "n_trt",
   "prob_success", "prob_success_joint",
   "name", "powerlabel",

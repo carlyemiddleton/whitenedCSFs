@@ -61,7 +61,6 @@ library(whitenedCSFs)
 
 We begin by considering an early phase weight loss trial whose primary endpoint is percent change from baseline in fat mass. Suppose the minimum acceptable treatment effect is a 30% reduction from baseline in fat mass. Furthermore, assume that desirable efficacy corresponds to at least a 35% reduction from baseline in fat mass, and exceptional efficacy corresponds to at least a 40% reduction. A target product profile for this study can be defined as follows:  
 
-
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 
 df <- data.frame(
@@ -82,74 +81,88 @@ kable(
 
 ```
 
-For fat mass, suppose the observed means and standard deviations of percent change from baseline are approximately $\mu_{0,FM}=-10\%$, $\mu_{1,FM}=-35\%$ and $\sigma_{0,FM}=\sigma_{1,FM}=15\%$ for the placebo and treatment groups, respectively. To determine the sample size needed for 80% probability of passing the CSF in the next phase, we simulate two variables ($X_{1,FM}$ and $X_{0,FM}$) from normal distributions with these observed parameters. For each of 1k simulated datasets with $n$ participants per arm, we calculate one CSF and then record the proportion of passed CSFs across all datasets. We specify a posterior probability threshold of $p^*=.9$, treatment effects ranging from -43% to -23% change from baseline in fat mass, and within arm sample sizes of 75-120 participants. The analysis uses the `computeCSFs()` function:
+For fat mass, suppose the observed mean percent change from baseline in the placebo group is approximately $\mu_{0,FM}=-10\%$, and that the observed standard deviations of the percent change in the treatment and placebo groups are $\sigma_{0,FM}=\sigma_{1,FM}=15\%$. To determine the sample size needed for 80% probability of passing the CSF in the next phase for a series of candidate treatment effects ranging from -43% to -23% placebo-adjusted change from baseline in fat mass, we simulate two variables ($X_{1,FM}$ and $X_{0,FM}$) from normal distributions with these observed parameters (where $\mu_{1,FM}$ is derived from $\mu_{0,FM}$ and the candidate treatment effect). For each of 1k simulated datasets with $n$ participants per arm, we calculate one CSF, and then we record the proportion of passed CSFs across all datasets. We specify a posterior probability threshold of $p^*=.9$, and repeat the power calculation for a set of within arm sample sizes ranging from 75 to 120 participants. The analysis uses the `computeCSFs()` function:
 
 ```{r }
 set.seed(12345)
-d <- .2 #assumed proportion of dropout
-data <- whitenedCSFs::computeCSFs(mu_ctrl = -10,
-                                  mu_trt = -35,
-                                  sigma_ctrl = matrix(15^2),
-                                  sigma_trt = matrix(15^2),
-                                  num_simulations = 1000,
-                                  n_ctrls = seq(75,120,by=5)*(1-d),
-                                  alloc_ratio = 1,
-                                  p_thres = .9,
-                                  eois = -30,
-                                  ineq_direction = 'less',
-                                  cases = list(-seq(23,43,by=1)),
-                                  whiten = FALSE)
+
+d <- 0.2  # assumed proportion of dropout
+
+data <- whitenedCSFs::computeCSFs(
+  mu_ctrl = -10,
+  sigma_ctrl = matrix(15^2),
+  sigma_trt = matrix(15^2),
+  num_simulations = 1000,
+  n_ctrls = seq(75, 120, by = 5) * (1 - d),
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = -30,
+  ineq_direction = "less",
+  treatment_effect = list(-seq(23, 43, by = 1)),
+  whiten = FALSE
+)
 ```
 
 In the above, $d=20\%$ dropout is accounted for in each treatment arm by multiplying the input to `n_ctrls` by `(1-d)`.  `EOI=-30` is set as the effect of interest (EOI) to match the low case. Because whitening requires multiple endpoints, the whitening argument is not applicable for single-endpoint analyses and is set to `whiten = FALSE`. 
 
 We then plot the results using `ProbPassLinePlot()` and `ProbPassBarPlot()`:
 
-```{r fig1, fig.cap="**Figure 1.** Simulated probability of passing the CSF, P(placebo-adjusted % fat mass change < -30%) > 0.90, as a function of assumed true treatment effect and control arm sample size ($n = 75$ to $120$, by $5$), based on 1k simulated datasets per scenario. Outcomes were assumed normally distributed ($\\mu_{1,FM} = -35\\%$, $\\mu_{0,FM} = -10\\%$, $\\sigma = 15\\%$) with $20\\%$ dropout. Sample sizes represent number of completers in treatment arm. Dashed vertical and horizontal lines indicate the base case treatment effect ($-35\\%$) and $80\\%$ proportion of passed CSFs, respectively.", fig.width=9, fig.height=4, warning=FALSE, message=FALSE}
+```{r fig1, fig.cap="**Figure 1.** Simulated probability of passing the CSF, P(placebo-adjusted % fat mass change < -30%) > 0.90, as a function of assumed true treatment effect and post-dropout per-arm sample size ($n = 60$ to $96$), based on 1k simulated datasets per scenario. Outcomes were assumed normally distributed ($\\mu_{0,FM} = -10\\%$, $\\sigma_{0,FM}=\\sigma_{1,FM}=15\\%$). Dashed vertical and horizontal lines indicate the base case treatment effect ($-35\\%$) and $80\\%$ proportion of passed CSFs, respectively.", fig.width=9, fig.height=4, warning=FALSE, message=FALSE}
 whitenedCSFs::ProbPassLinePlot(
-  data, 
-  axis_title_x = 'Change from Baseline in Pbo-adj % Fat Mass',
-  main_title = 'CSF: P(Change from Baseline in Pbo-adj % Fat Mass < -30%) > 90%',
-  legend_title = 'Number in \nTreatment Arm'
-  ) + 
-  geom_hline(yintercept = 0.8, 
-             linetype = "dashed", 
-             size = 1.2, 
-             color = "grey50") +
-  geom_vline(xintercept = -35, 
-             linetype = "dashed", 
-             size = 1.2, 
-             color = "grey50") +  
-  scale_x_reverse(breaks = seq(from = min(round(data$case1)),
-                               to = max(round(data$case1)),
-                               by = 2),
-                  labels = function(x) paste0(x)
-                  )
+  data,
+  axis_title_x = "Change from Baseline in Pbo-adj % Fat Mass",
+  main_title = "CSF: P(Change from Baseline in Pbo-adj % Fat Mass < -30%) > 90%",
+  legend_title = "Number in \nTreatment Arm"
+) +
+  geom_hline(
+    yintercept = 0.8,
+    linetype = "dashed",
+    size = 1.2,
+    color = "grey50"
+  ) +
+  geom_vline(
+    xintercept = -35,
+    linetype = "dashed",
+    size = 1.2,
+    color = "grey50"
+  ) +
+  scale_x_reverse(
+    breaks = seq(
+      from = min(round(data$treatment_effect1)),
+      to = max(round(data$treatment_effect1)),
+      by = 2
+    ),
+    labels = function(x) paste0(x)
+  )
 ```
 
 
-```{r fig2, fig.cap="**Figure 2.** Simulated probability of passing the CSF, P(placebo-adjusted % fat mass change < -30%) > 0.90, by placebo arm sample size ($n = 60$ to $96$, by $4$) under low (-30%), base (-35%), and high (-40%) case treatment effect assumptions, based on 1k simulated datasets per scenario. Outcomes were assumed normally distributed (μ<sub>1,FM</sub> = -35%, μ<sub>0,FM</sub> = -10%, σ = 15%) with 20% dropout. Sample sizes represent number of completers in treatment arm. Bar color indicates the assumed treatment effect scenario: low case (red, -30%), base case (orange, -35%), and high case (green, -40%).", fig.width=9, fig.height=4, warning=FALSE, message=FALSE, error=FALSE}
+```{r fig2, fig.cap="**Figure 2.** Simulated probability of passing the CSF, P(placebo-adjusted % fat mass change < -30%) > 0.90, by per-arm post-dropout sample size ($n = 60$ to $96$) under low (-30%), base (-35%), and high (-40%) case treatment effect assumptions, based on 1k simulated datasets per scenario. Outcomes were assumed normally distributed (μ<sub>1,FM</sub> = -35%, μ<sub>0,FM</sub> = -10%, σ = 15%). Bar color indicates the assumed treatment effect scenario: low case (red, -30%), base case (orange, -35%), and high case (green, -40%).", fig.width=9, fig.height=4, warning=FALSE, message=FALSE, error=FALSE}
 whitenedCSFs::ProbPassBarPlot(
-  data, 
-  low_case = -30, 
-  base_case = -35, 
-  high_case = -40, 
-  facet_title_left = c('Low Case: ','Base Case: ', 'High Case: '),
-  facet_title_right = '%',
-  axis_title_x = 'Number in Treatment Arm',
-  main_title='CSF: P(Change from Baseline in Pbo-adj % Fat Mass < -30%) > 90%'
-  ) + 
-  theme(strip.text = element_text(size = 10, face = "bold"))
-
+  data,
+  low_case = -30,
+  base_case = -35,
+  high_case = -40,
+  facet_title_left = c("Low Case: ", "Base Case: ", "High Case: "),
+  facet_title_right = "%",
+  axis_title_x = "Number in Treatment Arm",
+  main_title = "CSF: P(Change from Baseline in Pbo-adj % Fat Mass < -30%) > 90%"
+) +
+  theme(
+    strip.text = element_text(
+      size = 10,
+      face = "bold"
+    )
+  )
 ```
 
 In **Figure 1,** the x-axis represents possible treatment effect alternatives and the y-axis represents the proportion of passed CSFs in the 1k datasets.  When the true treatment effect is more negative than the EOI, this proportion represents the Bayesian power of the CSF.  Based on the intersection of the grey dashed lines, achieving approximately 80% power under the base case treatment effect (35% reduction from baseline) would require enrolling roughly 76 to 84 completers per group, though more simulated datasets would be needed to draw a definitive conclusion.
 
-**Figure 2** is a visual aid of P(Pass CSF) values stratified by case.  Percentages in the white bubbles represent the y-axis values of P(Pass CSF).  The low case represents the null scenario of when the treatment effect equals the EOI, so the resulting P(Pass CSF) is approximately 10% (e.g. $1-p^*$) for each choice of sample size.  In the base case, approximately 80 completers per group provide 80% power, and, in the high case, 100% power is achieved for almost every sample size explored, but again, more datasets are needed to draw definitive conclusions.    
+**Figure 2** is a visual aid of P(Pass CSF) values stratified by case.  Percentages in the white bubbles represent the y-axis values of P(Pass CSF).  The low case represents the null scenario of when the treatment effect equals the EOI, so the resulting P(Pass CSF) is approximately 10% (e.g. $1-p^*$) for each choice of sample size.  In the base case, approximately 80 completers per arm provide 80% power, and in the high case, 100% power is achieved for almost every sample size explored, but again, more datasets are needed to draw definitive conclusions.    
 
 ## Dual Endpoint Design
 
-Effective weight loss therapeutics reduce fat mass while preserving lean mass, making both important trial endpoints. For a dual endpoint study, suppose our target product profile includes the following cases for fat and lean mass loss:
+Effective weight loss therapeutics reduce fat mass while preserving lean mass, making both important trial endpoints. For a dual endpoint study, suppose our target product profile includes the following treatment effects for fat and lean mass loss:
 
 
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
@@ -171,7 +184,7 @@ kable(
   add_header_above(c(" " = 1, "Case" = 3))
 ```
 
-For lean mass, suppose the observed means and standard deviations of percent change from baseline are approximately $\mu_{0,LM}=-5\%, \mu_{1,LM}=-10\%,$ and $\sigma_{0,LM}=\sigma_{1,LM}=5\%$ for the placebo and treatment groups, respectively. We additionally assume a correlation of 0.5 between the fat mass and lean mass endpoints, as individuals who lose more fat mass tend to also experience greater reductions in lean mass over the course of treatment.
+For lean mass, suppose the observed mean percent change from baseline in the placebo group is approximately $\mu_{0,LM}=-5\%$, and that the observed standard deviaions in each group are approximately $\sigma_{0,LM}=\sigma_{1,LM}=5\%$ for the placebo and treatment groups, respectively. We additionally assume a correlation of 0.5 between the fat mass and lean mass endpoints, as individuals who lose more fat mass tend to also experience greater reductions in lean mass over the course of treatment.
 
 This gives rise to a dual-endpoint study in which placebo and treatment group observations are assumed to follow a multivariate normal distribution, parameterized as follows:
 
@@ -208,47 +221,54 @@ This gives rise to a dual-endpoint study in which placebo and treatment group ob
 \]
 
 \[
-\boldsymbol{\mu}_{\text{1}}
-=
-\begin{pmatrix}
--35 \\
--10
-\end{pmatrix},
-\qquad
 \boldsymbol{\Sigma}_{\text{1}}
 =
 \begin{pmatrix}
 15^2 & 0.5*15*5 \\
 0.5*15*5 & 5^2
-\end{pmatrix}.
+\end{pmatrix},
 \]
+
+with $\mu_{1,LM}$ equal to $\mu_{0,LM}$ plus the value of the candidate treatment effect.
 
 **Without Whitening**
 
-To simulate 1k observations from each group and calculate the joint CSF for each pair of observations, we use `computeCSFs()` as follows. 
+To simulate 1k observations from each group and calculate the joint CSF for each pair of observations across candidate treatment effects ranging from 30 to 35 percent fat mass loss and 5 to 10 percent lean mass loss, and possible enrollments of 30 and 45 subjects per group, we use `computeCSFs()` as follows. 
 
 ```{r }
 set.seed(12345)
-d <- .2
-data <- computeCSFs(mu_ctrl = c(-10, -5),
-                    mu_trt = c(-35, -10),
-                    sigma_ctrl = matrix(c(15^2,
-                                         0.5*15*5,
-                                         0.5*15*5,
-                                         5^2), byrow = TRUE, nrow = 2),
-                    sigma_trt = matrix(c(15^2,
-                                         0.5*15*5,
-                                         0.5*15*5,
-                                         5^2), byrow = TRUE, nrow = 2),
-                    num_simulations = 1000,
-                    n_ctrls = c(30, 45)*(1-d), 
-                    alloc_ratio = 1,
-                    p_thres = .9,
-                    eois = c(-30,-10),
-                    ineq_direction = c('less', 'greater'), #fat mass loss is preferred, and lean mass loss is not preferred
-                    cases = list(-seq(30,35,by=1),
-                               -seq(5,10,by=1)),
-                    whiten = FALSE)
+
+d <- 0.2
+
+data <- computeCSFs(
+  mu_ctrl = c(-10, -5),
+  sigma_ctrl = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  sigma_trt = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  num_simulations = 1000,
+  n_ctrls = c(30, 45) * (1 - d),
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = c(-30, -10),
+  ineq_direction = c(
+    "less",    # fat mass loss is preferred
+    "greater"  # lean mass loss is not preferred
+  ),
+  treatment_effect = list(
+    -seq(30, 35, by = 1),
+    -seq(5, 10, by = 1)
+  ),
+  whiten = FALSE
+)
 ```
 
 Results can be plotted using `ProbPassHeatmap()`.
@@ -260,9 +280,9 @@ fig3_cap <- paste(
   "\\textit{or} P(Pbo-adj % reduction from baseline in lean mass > -10%) > 0.90, ",
   "across combinations of assumed true treatment effects for fat mass",
   "(-35% to -30%) and lean mass (-10% to -5%), by per-arm sample size",
-  "(n = 24 and n = 36), based on 1k simulated datasets per scenario.",
+  "(n = 24 and n = 36 completers), based on 1k simulated datasets per scenario.",
   "Endpoints were assumed to follow a bivariate normal distribution",
-  "($\\boldsymbol{\\mu}_1 = (-35\\%, -10\\%)$, $\\boldsymbol{\\mu}_0 = (-10\\%, -5\\%)$,",
+  "($\\boldsymbol{\\mu}_0 = (-10\\%, -5\\%)$,",
   "$\\sigma_{FM} = 15\\%$, $\\sigma_{LM} = 5\\%$, $\\rho = 0.5$) with 20% dropout.",
   "Cell values represent P(Pass CSF); color intensity reflects magnitude."
 )
@@ -287,26 +307,38 @@ To view the results with whitening applied, simply switch to `whiten = TRUE`:
 
 ```{r, fig.width = 9, fig.height = 5}
 set.seed(12345)
-d <- .2
-data <- computeCSFs(mu_ctrl = c(-10, -5),
-                    mu_trt = c(-35, -10),
-                    sigma_ctrl = matrix(c(15^2,
-                                         0.5*15*5,
-                                         0.5*15*5,
-                                         5^2), byrow = TRUE, nrow = 2),
-                    sigma_trt = matrix(c(15^2,
-                                         0.5*15*5,
-                                         0.5*15*5,
-                                         5^2), byrow = TRUE, nrow = 2),
-                    num_simulations = 1000,
-                    n_ctrls = c(30, 45)*(1-d), 
-                    alloc_ratio = 1,
-                    p_thres = .9,
-                    eois = c(-30,-10),
-                    ineq_direction = c('less', 'greater'), #fat mass loss is preferred, and lean mass loss is not preferred
-                    cases = list(-seq(30,35,by=1),
-                               -seq(5,10,by=1)),
-                    whiten = TRUE)
+
+d <- 0.2
+
+data <- computeCSFs(
+  mu_ctrl = c(-10, -5),
+  sigma_ctrl = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  sigma_trt = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  num_simulations = 1000,
+  n_ctrls = c(30, 45) * (1 - d),
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = c(-30, -10),
+  ineq_direction = c(
+    "less",    # fat mass loss is preferred
+    "greater"  # lean mass loss is not preferred
+  ),
+  treatment_effect = list(
+    -seq(30, 35, by = 1),
+    -seq(5, 10, by = 1)
+  ),
+  whiten = TRUE
+)
 ```
 
 ```{r fig4-cap, include=FALSE}
@@ -316,9 +348,9 @@ fig4_cap <- paste(
   "\\textit{or} P(Pbo-adj % reduction from baseline in lean mass > -10%) > 0.90,",
   "across combinations of assumed true treatment effects for fat mass",
   "(-35% to -30%) and lean mass (-10% to -5%), by per-arm sample size",
-  "(n = 24 and n = 36), based on 1k simulated datasets per scenario.",
+  "(n = 24 and n = 36 completers), based on 1k simulated datasets per scenario.",
   "Endpoints were assumed to follow a bivariate normal distribution",
-  "($\\boldsymbol{\\mu}_1 = (-35\\%, -10\\%)$, $\\boldsymbol{\\mu}_0 = (-10\\%, -5\\%)$,",
+  "($\\boldsymbol{\\mu}_0 = (-10\\%, -5\\%)$,",
   "$\\sigma_{FM} = 15\\%$, $\\sigma_{LM} = 5\\%$, $\\rho = 0.5$) with 20% dropout.",
   "Cell values represent P(Pass CSF); color intensity reflects magnitude."
 )
