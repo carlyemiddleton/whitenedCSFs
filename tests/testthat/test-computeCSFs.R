@@ -746,6 +746,67 @@ test_that("valid dual-endpoint inputs work", {
 })
 
 test_that("P(Pass CSF) is calculated correctly for example inputs", {
+
+  #################################
+  ##Example decimal input #
+  #################################
+  mu_ctrl <- 0
+  sigma_ctrl <- matrix(3^2)
+  sigma_trt <- matrix(3^2)
+  eois <- 2.5
+  ineq_direction <- 'less'
+  num_simulations <- 1000
+  p_thres <- 0.7
+
+  set.seed(12345)
+  observed <- computeCSFs(
+    mu_ctrl = mu_ctrl,
+    sigma_ctrl = sigma_ctrl,
+    sigma_trt = sigma_trt,
+    num_simulations = num_simulations,
+    n_ctrls = 30,
+    alloc_ratio = 1,
+    p_thres = p_thres,
+    eois = eois,
+    ineq_direction = ineq_direction,
+    treatment_effect = list(2.5),
+    whiten = FALSE
+  )
+
+  # Reproduce the same simulations manually
+  set.seed(12345)
+  post_probs <- replicate(num_simulations, {
+    X.ctrl <- MASS::mvrnorm(
+      n = 30,
+      mu = mu_ctrl,
+      Sigma = sigma_ctrl
+    )
+    X.trt <- MASS::mvrnorm(
+      n = 30,
+      mu = 2.5,
+      Sigma = sigma_trt
+    )
+    te <- mean(X.trt) - mean(X.ctrl)
+    tt <- stats::t.test(
+      X.trt,
+      X.ctrl,
+      alternative = "greater",
+      var.equal = FALSE
+    )
+    stats::pt(
+      (eois - te) / tt$stderr,
+      df = unname(tt$parameter["df"]),
+      lower.tail = TRUE
+    )
+  })
+
+  correct.answer1 <- mean(post_probs > p_thres)
+
+  expect_equal(
+    observed$prob_success,
+    correct.answer1
+  )
+
   #################################
   ##Example single endpoint input #
   #################################
@@ -805,6 +866,7 @@ test_that("P(Pass CSF) is calculated correctly for example inputs", {
     observed$prob_success,
     correct.answer1
   )
+
 
   ###################################
   ##With different allocation ratio #
