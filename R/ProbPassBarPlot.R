@@ -37,7 +37,7 @@ ProbPassBarPlot <- function(data,
                                 levels = c('Low case','Base case','High case'))) %>%
     tidyr::drop_na() %>%
     dplyr::mutate(nlabel=paste0(n_trt, "in trt arm")) %>%
-    dplyr::mutate(pretty = paste0(facet_title_left, round(treatment_effect1), facet_title_right)) %>%
+    dplyr::mutate(pretty = paste0(facet_title_left, treatment_effect1, facet_title_right)) %>%
     dplyr::mutate(pretty = factor(pretty, levels = paste0(facet_title_left, c(low_case,base_case,high_case), facet_title_right))) %>%
     dplyr::mutate(powerlabel=sprintf("%.0f%%", 100*prob_success)) %>%
     ggplot2::ggplot(ggplot2::aes(x=n_trt, y=prob_success)) +
