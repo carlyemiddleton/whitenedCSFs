@@ -4,20 +4,50 @@
 \alias{ProbPassLinePlot}
 \title{Creates a line plot of P(Pass CSF) by treatment effect alternative and sample size for a single endpoint}
 \usage{
-ProbPassLinePlot(data, axis_title_x, main_title, legend_title)
+ProbPassLinePlot(data, xlab, title, legend)
 }
 \arguments{
 \item{data}{Dataset returned by computeCSFs()}
 
-\item{axis_title_x}{Desired title for the x axis.  Should describe the placebo-adjusted treatment effect}
+\item{xlab}{Desired title for the x axis.  Should describe the placebo-adjusted treatment effect}
 
-\item{main_title}{Main plot title}
+\item{title}{Main plot title}
 
-\item{legend_title}{Legend title}
+\item{legend}{Legend title}
 }
 \value{
 A ggplot object containing the resulting line plot
 }
 \description{
 Creates a line plot of P(Pass CSF) by treatment effect alternative and sample size for a single endpoint
+}
+\examples{
+# Generate single-endpoint CSF data
+set.seed(12345)
+
+d <- 0.2  # assumed proportion of dropout
+
+data <- computeCSFs(
+  mu_ctrl = -10,
+  Sigma_ctrl = matrix(15^2),
+  Sigma_trt = matrix(15^2),
+  nsims = 100,
+  n_ctrls = seq(75, 120, by = 5),
+  dropout = d,
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = -30,
+  ineq_dir = "less",
+  trt_effect1 = -seq(23, 43, by = 1),
+  whiten = FALSE
+)
+
+# Plot P(Pass CSF) by treatment effect and sample size
+ProbPassLinePlot(
+  data,
+  xlab = "Change from Baseline in Pbo-adj \% Fat Mass",
+  title = "CSF: P(Change from Baseline in Pbo-adj \% Fat Mass < -30\%) > 90\%",
+  legend = "Number in \nTreatment Arm"
+)
+
 }

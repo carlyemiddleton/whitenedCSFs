@@ -2,33 +2,112 @@
 % Please edit documentation in R/ProbPassHeatmap.R
 \name{ProbPassHeatmap}
 \alias{ProbPassHeatmap}
-\title{Creates a heatmap of P(Pass CSF) by treatment effect for dual primary endpoints}
+\title{Creates a heatmap of P(Pass CSF) by treatment effect for single or dual primary endpoints}
 \usage{
 ProbPassHeatmap(
   data,
-  axis_title_x,
-  axis_title_y,
-  facet_title_left = "",
-  facet_title_mid = "",
-  facet_title_right = ""
+  xlab,
+  ylab,
+  title = "",
+  facet_left = "",
+  facet_mid = "",
+  facet_right = ""
 )
 }
 \arguments{
 \item{data}{Dataset returned by computeCSFs()}
 
-\item{axis_title_x}{Desired title for the x axis.  Should describe the placebo-adjusted treatment effect for the first endpoint}
+\item{xlab}{Desired title for the x axis. If single-endpoint data is specified, it should describe the placebo-adjusted treatment effect.  If dual-endpoint data is specified, it should describe the placebo-adjusted treatment effect for the first endpoint.}
 
-\item{axis_title_y}{Desired title for the y axis.  Should describe the placebo-adjusted treatment effect for the second endpoint}
+\item{ylab}{Desired title for the y axis. If single-endpoint data is specified, it should describe the candidate sample size.  If dual-endpoint data is specified, it should describe the placebo-adjusted treatment effect for the second endpoint.}
 
-\item{facet_title_left}{Desired text to appear before the case values in the subpanels.  Should describe the placebo-adjusted treatment effect}
+\item{title}{Main plot title. Only used for single endpoint data; ignored for dual endpoint data}
 
-\item{facet_title_mid}{Desired text to appear in between the case values in the subpanels}
+\item{facet_left}{Desired text to appear before the case values in the subpanels. Only
+used for dual endpoint data; ignored for single endpoint data}
 
-\item{facet_title_right}{Desired text to appear after the case values in the subpanels}
+\item{facet_mid}{Desired text to appear in between the case values in the subpanels. Only
+used for dual endpoint data; ignored for single endpoint data}
+
+\item{facet_right}{Desired text to appear after the case values in the subpanels. Only
+used for dual endpoint data; ignored for single endpoint data}
 }
 \value{
 A ggplot object containing the resulting heatmap
 }
 \description{
-Creates a heatmap of P(Pass CSF) by treatment effect for dual primary endpoints
+Creates a heatmap of P(Pass CSF) by treatment effect for single or dual primary endpoints
+}
+\examples{
+# Generate single-endpoint CSF data
+set.seed(12345)
+
+d <- 0.2  # assumed proportion of dropout
+
+data <- computeCSFs(
+  mu_ctrl = -10,
+  Sigma_ctrl = matrix(15^2),
+  Sigma_trt = matrix(15^2),
+  nsims = 100,
+  n_ctrls = seq(75, 120, by = 5),
+  dropout = d,
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = -30,
+  ineq_dir = "less",
+  trt_effect1 = -seq(23, 43, by = 1),
+  whiten = FALSE
+)
+
+# Plot P(Pass CSF) heatmap by treatment effect and sample size
+ProbPassHeatmap(
+  data,
+  xlab = "Change from Baseline in Pbo-adj \% Fat Mass",
+  ylab = "Number in Treatment Arm",
+  title = "CSF: P(Change from Baseline in Pbo-adj \% Fat Mass < -30\%) > 90\%"
+)
+
+# Generate dual-endpoint CSF data
+set.seed(12345)
+
+d <- 0.2  # assumed proportion of dropout
+
+data <- computeCSFs(
+  mu_ctrl = c(-10, -5),
+  Sigma_ctrl = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  Sigma_trt = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  nsims = 100,
+  n_ctrls = c(30, 45),
+  dropout = d,
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = c(-30, -10),
+  ineq_dir = c(
+    "less",    # fat mass loss is preferred
+    "greater"  # lean mass loss is not preferred
+  ),
+  trt_effect1 = -seq(30, 35, by = 1),
+  trt_effect2 = -seq(5, 10, by = 1),
+  whiten = FALSE
+)
+
+# Plot P(Pass CSF) heatmap across candidate treatment effects
+ProbPassHeatmap(
+  data,
+  xlab = "Change from Baseline in Pbo-adj \% Fat Mass",
+  ylab = "Change from Baseline in Pbo-adj \% Lean Mass",
+  facet_left = "Treatment n=",
+  facet_mid = ", Placebo n="
+)
+
 }

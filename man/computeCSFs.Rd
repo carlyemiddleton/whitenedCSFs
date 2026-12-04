@@ -6,38 +6,44 @@
 \usage{
 computeCSFs(
   mu_ctrl,
-  sigma_ctrl,
-  sigma_trt,
-  num_simulations,
+  Sigma_ctrl,
+  Sigma_trt,
+  nsims,
   n_ctrls,
+  dropout = 0,
   alloc_ratio,
   p_thres,
   eois,
-  ineq_direction,
-  treatment_effect,
+  ineq_dir,
+  trt_effect1,
+  trt_effect2 = NULL,
   whiten = FALSE
 )
 }
 \arguments{
-\item{mu_ctrl}{Vector containing estimated population means for CTRL group, in order of endpoint}
+\item{mu_ctrl}{Vector containing estimated population means for the CTRL group, in order of endpoint}
 
-\item{sigma_ctrl}{Estimated covariance matrix for CTRL group}
+\item{Sigma_ctrl}{A positive definite symmetric matrix specifying the estimated covariance matrix for the control arm.}
 
-\item{sigma_trt}{Estimated covariance matrix for TRT group}
+\item{Sigma_trt}{A positive definite symmetric matrix specifying the estimated covariance matrix for the treatment arm.}
 
-\item{num_simulations}{Number of scenarios to simulate}
+\item{nsims}{Number of scenarios to simulate}
 
-\item{n_ctrls}{Vector containing candidate numbers of patients in control arm}
+\item{n_ctrls}{Vector containing candidate numbers of enrolled (pre-dropout) patients in control arm}
 
-\item{alloc_ratio}{Assumed TRT:CTRL allocation ratio}
+\item{dropout}{Single numeric value between 0 (inclusive) and 1 (exclusive) giving the assumed proportion of dropout.  The number of completers analyzed in each arm is computed as the enrolled sample size times \code{(1 - dropout)}.}
 
-\item{p_thres}{Posterior probability threshold p*}
+\item{alloc_ratio}{Single numeric value describing the TRT:CTRL allocation ratio.  For example, if the allocation ratio is 3 TRT: 2 CTRL, then \code{alloc_ratio = 1.5}.}
 
-\item{eois}{Vector containing effects of interest, in order of endpoint}
+\item{p_thres}{Posterior probability threshold \eqn{p^*}, used in the criterion CSF(TRT - CTRL > EOI) > \eqn{p^*} and CSF(TRT - CTRL < EOI) > \eqn{p^*}.}
 
-\item{ineq_direction}{The direction of the first inequality in the CSF definition.  Either 'less' to indicate TRT - CTRL < EOI, or 'greater' to indicate TRT-CTRL > EOI.}
+\item{eois}{Vector containing effects of interest, in order of endpoint.  For example, evaluating the joint CSF of CSF(TRT - CTRL > -30) > \eqn{p^*} or CSF(TRT - CTRL > -10) > \eqn{p^*} would require \code{eois = c(-30,-10)}.}
 
-\item{treatment_effect}{list containing possible alternatives of the true treatment effect for each endpoint, defined as TRT - CTRL}
+\item{ineq_dir}{The direction of the first inequality in the CSF definition.  Either 'less' to indicate TRT - CTRL < EOI, or 'greater' to indicate TRT-CTRL > EOI.}
+
+\item{trt_effect1}{Vector containing possible alternatives of the true treatment effect for the first endpoint, defined as TRT - CTRL}
+
+\item{trt_effect2}{Vector containing possible alternatives of the true treatment effect for the second endpoint, defined as TRT - CTRL.  Required when \code{mu_ctrl} has two endpoints; must be left as \code{NULL} for a single endpoint.}
 
 \item{whiten}{If TRUE, applies whitening to the endpoints before evaluating the CSF}
 }
@@ -46,4 +52,60 @@ A dataset containing the proportion of passed CSFs, P(Pass CSF), across simulate
 }
 \description{
 Computes the proportion of passed CSFs for various simulated scenarios of treatment effects and sample sizes
+}
+\examples{
+# One endpoint:  fat mass loss
+set.seed(12345)
+
+d <- 0.2  # assumed proportion of dropout
+
+data <- computeCSFs(
+  mu_ctrl = -10,
+  Sigma_ctrl = matrix(15^2),
+  Sigma_trt = matrix(15^2),
+  nsims = 1000,
+  n_ctrls = seq(75, 120, by = 5),
+  dropout = d,
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = -30,
+  ineq_dir = "less",
+  trt_effect1 = -seq(23, 43, by = 1),
+  whiten = FALSE
+)
+
+# Two endpoints:  fat mass loss and lean mass preservation
+set.seed(12345)
+
+d <- 0.2
+
+data <- computeCSFs(
+  mu_ctrl = c(-10, -5),
+  Sigma_ctrl = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  Sigma_trt = matrix(
+    c(15^2, 0.5 * 15 * 5,
+      0.5 * 15 * 5, 5^2),
+    byrow = TRUE,
+    nrow = 2
+  ),
+  nsims = 1000,
+  n_ctrls = c(30, 45),
+  dropout = d,
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = c(-30, -10),
+  ineq_dir = c(
+    "less",    # fat mass loss is preferred
+    "greater"  # lean mass loss is not preferred
+  ),
+  trt_effect1 = -seq(30, 35, by = 1),
+  trt_effect2 = -seq(5, 10, by = 1),
+  whiten = FALSE
+)
+
 }

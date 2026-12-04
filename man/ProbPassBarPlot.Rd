@@ -9,32 +9,66 @@ ProbPassBarPlot(
   low_case,
   base_case,
   high_case,
-  facet_title_left = "",
-  facet_title_right = "",
-  axis_title_x,
-  main_title
+  facet_left = "",
+  facet_right = "",
+  xlab,
+  title
 )
 }
 \arguments{
 \item{data}{Dataset returned by computeCSFs()}
 
-\item{low_case}{The asset profile low case. Should describe a placebo-adjusted treatment effect}
+\item{low_case}{The asset profile low case. A placebo-adjusted treatment effect describing acceptable efficacy}
 
-\item{base_case}{The asset profile base case. Should describe a placebo-adjusted treatment effect}
+\item{base_case}{The asset profile base case. A placebo-adjusted treatment effect describing good efficacy}
 
-\item{high_case}{The asset profile high case. Should describe a placebo-adjusted treatment effect}
+\item{high_case}{The asset profile high case. A placebo-adjusted treatment effect describing excellent efficacy}
 
-\item{facet_title_left}{Desired text to appear before the case values in the subpanels}
+\item{facet_left}{Desired text to appear before the case values in the subpanels}
 
-\item{facet_title_right}{Desired text to appear after the case values in the subpanels}
+\item{facet_right}{Desired text to appear after the case values in the subpanels}
 
-\item{axis_title_x}{x axis title}
+\item{xlab}{x axis title}
 
-\item{main_title}{Main plot title}
+\item{title}{Main plot title}
 }
 \value{
 A ggplot object containing the resulting bar plot
 }
 \description{
 Creates a bar plot of P(Pass CSF) by sample size at low, base, and high case treatment alternatives for a single endpoint
+}
+\examples{
+# Generate single-endpoint CSF data
+set.seed(12345)
+
+d <- 0.2  # assumed proportion of dropout
+
+data <- computeCSFs(
+  mu_ctrl = -10,
+  Sigma_ctrl = matrix(15^2),
+  Sigma_trt = matrix(15^2),
+  nsims = 100,
+  n_ctrls = seq(75, 120, by = 5),
+  dropout = d,
+  alloc_ratio = 1,
+  p_thres = 0.9,
+  eois = -30,
+  ineq_dir = "less",
+  trt_effect1 = -seq(23, 43, by = 1),
+  whiten = FALSE
+)
+
+# Plot P(Pass CSF) by sample size for low, base, and high case scenarios
+ProbPassBarPlot(
+  data,
+  low_case = -30,
+  base_case = -35,
+  high_case = -40,
+  facet_left = c("Low Case: ", "Base Case: ", "High Case: "),
+  facet_right = "\%",
+  xlab = "Number in Treatment Arm",
+  title = "CSF: P(Change from Baseline in Pbo-adj \% Fat Mass < -30\%) > 90\%"
+)
+
 }
