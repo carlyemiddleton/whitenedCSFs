@@ -24,7 +24,7 @@ library(magrittr)
 Once all dependencies are present, install the package:
 
 ```
-devtools::install_github('EliLillyCo/whitenedCSFsv2', build_vignettes = TRUE, force = TRUE)
+devtools::install_github(carlyemiddleton/whitenedCSFs', build_vignettes = TRUE, force = TRUE)
 library(whitenedCSFs)
 ```
 
